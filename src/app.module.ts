@@ -1,14 +1,18 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HealthController } from './api/health/health.controller';
 import { CommonModule } from './common/common.module';
-import { ConfigModule } from './config/config.module';
-import { WebsocketModule } from './websocket/websocket.module';
-import { ApiModule } from './api/api.module';
+import { DevicesModule } from './devices/devices.module';
+import { LoggerMiddleware } from './logger/logger.middleware';
 
 @Module({
-  imports: [CommonModule, ConfigModule, WebsocketModule, ApiModule],
-  controllers: [AppController],
+  imports: [CommonModule, DevicesModule],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware).forRoutes('/devices', '/health');
+  }
+}
